@@ -1,5 +1,5 @@
 ---
-status: draft
+status: approved
 ---
 
 # Requirements Specification: okf-companion
