@@ -413,5 +413,4 @@ Decided by the maintainers:
 3. **Performance targets.** The bar is 100,000 notes, then 250,000. A million is a stretch goal that is measured and reported.
 4. **Sub-bundle roots.** A root is recognised by an `index.md` with `okf_version`, or by listing it in the configuration (requirement 14).
 5. **Release order.** Validate and report, then fixes, rename safety, indexes, bundles, the API, and scale tuning.
-
 6. **Personal conventions.** No personal preset ships. Only generic presets do (requirement 20).
