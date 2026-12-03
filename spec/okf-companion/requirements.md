@@ -1,5 +1,5 @@
 ---
-status: draft
+status: approved
 ---
 
 # Requirements Specification: okf-companion
@@ -405,14 +405,13 @@ Source: derived from design.md (Testing, Licensing and packaging) and the testin
 - **20.3**: Line coverage on new and changed code is at least 70 percent, and on rule logic and the applier at least 90 percent.
 - **20.4**: A scan of the repository finds no real vault content, path or account detail.
 
-## 3. Decisions and Open Questions
+## 3. Decisions
 
-Decided (the maintainers accepted the recommendations):
+Decided by the maintainers:
 1. **Strictness defaults.** Every strictness setting is off by default.
 2. **Stamps.** Adding a `generated.by` stamp is always opt-in.
 3. **Performance targets.** The bar is 100,000 notes, then 250,000. A million is a stretch goal that is measured and reported.
 4. **Sub-bundle roots.** A root is recognised by an `index.md` with `okf_version`, or by listing it in the configuration (requirement 14).
 5. **Release order.** Validate and report, then fixes, rename safety, indexes, bundles, the API, and scale tuning.
 
-Open:
-- **Personal conventions.** Should any preset of one person's own conventions ship with the plugin? Recommended: no. Ship generic presets only (for example a strict OKF preset and a lenient one), and keep personal conventions in the owner's own configuration notes.
+6. **Personal conventions.** No personal preset ships. Only generic presets do (requirement 20).
