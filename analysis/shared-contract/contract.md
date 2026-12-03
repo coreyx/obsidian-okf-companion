@@ -72,13 +72,13 @@ The latest result per check goes in the note as `x-okfs-checks`, and the full hi
 
 ## Configuration
 
-All configuration lives in **visible Markdown notes**, each with `type: OKF Config`, in one folder (default `OKF Config/`). Each holds fenced code blocks that the tools parse. This keeps config OKF-valid, synced (Markdown always syncs), searchable, editable on mobile, and versioned with the vault. A dot-file (`.okfignore`) at the vault root is also read when present. Only the root dot-file and the config notes are read: no nested ignore files for now. Ignore rules are joined in a fixed order: the `.okfignore` lines first, then the fenced blocks (language `okfignore`) of every `type: OKF Config` note in `OKF Config/`, in path order and then block order. The last matching rule wins, as in git, so a config note overrides the dot-file. Other fenced blocks in a note are ignored by the ignore reader. *(Proposed by the command-line tools' side, awaiting approval.)*
+All configuration lives in **visible Markdown notes**, each with `type: OKF Config`, in one folder (default `OKF Config/`). Each holds fenced code blocks that the tools parse. This keeps config OKF-valid, synced (Markdown always syncs), searchable, editable on mobile, and versioned with the vault. A dot-file (`.okfignore`) at the vault root is also read when present. Only the root dot-file and the config notes are read: no nested ignore files for now. Ignore rules are joined in a fixed order: the `.okfignore` lines first, then the fenced blocks (language `okfignore`) of every `type: OKF Config` note in `OKF Config/`, in path order and then block order. The last matching rule wins, as in git, so a config note overrides the dot-file. Other fenced blocks in a note are ignored by the ignore reader. *(Approved.)*
 
 ### Ignore (paths left out of checks and fixes)
 
 - One meaning only: matching paths are not checked and not fixed. They still exist, so links to them still resolve.
 - Ignored paths are not checked, fixed or counted, but stay in the link index, so links to them still resolve.
-- Syntax: a gitignore subset, matching git exactly where it matches at all *(proposed, awaiting approval)*:
+- Syntax: a gitignore subset, matching git exactly where it matches at all *(approved)*:
   - UTF-8, one pattern per line, LF or CRLF. Only unescaped trailing **spaces** are trimmed, as in git. A trailing tab is kept. A backslash followed by any other character means that character itself, so `\ ` keeps a trailing space. Blank lines and `#` lines are skipped. `\#` and `\!` at the start are literal.
   - `Archive/**` ignores what is inside the folder but not the folder itself, so `!Archive/Keep.md` brings that file back. `Archive/` ignores the folder itself, so `!` can't bring anything inside it back.
   - A leading `!` negates. As in git, a file can't be brought back if its parent folder is ignored.
@@ -88,7 +88,7 @@ All configuration lives in **visible Markdown notes**, each with `type: OKF Conf
   - Matching is case-sensitive on every OS, on decoded vault-relative POSIX paths.
   - Dot-paths are always outside the bundle (§3.2). No rule includes or excludes them.
   - An invalid line is reported with its source and line number and then skipped. It never fails the whole file.
-- **The contract is a shared JSON file of test vectors, not shared code.** Each case is `{patterns, path, is_dir, ignored, note}`, covering every rule above plus CRLF, trailing spaces, negation under an ignored folder, literal brackets, case, a dot-path, and config-note-after-dot-file order. It lives in okf-core, and the command-line tools keep a pinned copy. Each implementation must pass it, so the TypeScript and Python matchers behave identically.
+- **The contract is a shared JSON file of test vectors, not shared code.** The approved version 1 file is [`okfignore/okfignore-test-vectors.v1.json`](okfignore/okfignore-test-vectors.v1.json) (50 match cases and 4 error cases, SHA-256 `1a6e7dd4c0ecf076dfff59f8de8fef3260ac283ed762ff4584018150d5944e37`), with its generator and git cross-check, [`okfignore_vectors.py`](okfignore/okfignore_vectors.py). Each case carries `text` or `blocks` (the patterns), `path`, `is_dir`, `expect` (`included`, `ignored` or `outside`) and `git_compatible`. Cases cover every rule above plus CRLF, trailing spaces, negation under an ignored folder, literal brackets, case, a dot-path, config-note-after-dot-file order, and NFC and NFD forms. The file is copied byte for byte (see `.gitattributes`). okf-core will vendor the same bytes, and the command-line tools keep a pinned copy. Each implementation must pass it, so the TypeScript and Python matchers behave identically.
 - Results report how many paths were ignored.
 - It says nothing about permissions.
 
@@ -128,16 +128,16 @@ The flow plugin generates a vault-specific Agent Skill from the configuration (n
 
 ## Closed and open items
 
+Closed by decision: the ignore subset and the test-vector approach are approved. Both matchers NFC-normalize paths and patterns before matching, covered by the `nfd-path-nfc-pattern` and `nfc-path-nfd-pattern` cases (not git-compatible, since git does not normalize). The command-line tools stay Python with no code dependency on okf-core, sharing the formats and the vectors.
+
 Closed by the spec: type placeholder (an empty `type` is "not set"), extension naming, actor forms, trust tiers and edit-after-verification, status values, wikilinks are not OKF links.
 
 Still **[verify]**:
 1. The sync layer: whether Markdown config notes and `x-` frontmatter pass through untouched (expected), whether dot-files sync, and how a whole-vault share containing sub-shares behaves.
 2. Per-edit attribution in the sync layer, or only the signed-in user.
 3. Scale behaviour at hundreds of thousands to a million notes, in Obsidian itself and in repository snapshots.
-4. Unicode normalization for ignore matching. The draft vectors assume NFC on both sides. Recommended: NFC-normalize paths and patterns before matching, because some systems return NFD names. The maintainers decide.
-5. Approval of the proposed ignore subset and test-vector approach, and of the command-line tools staying Python with shared formats and test vectors rather than a code dependency on okf-core.
-6. A judge model's accuracy on a real vault's notes, by testing on a labelled sample.
-7. Root identification of a sub-bundle without a root `index.md` (the spec is ambiguous).
+4. A judge model's accuracy on a real vault's notes, by testing on a labelled sample.
+5. Root identification of a sub-bundle without a root `index.md` (the spec is ambiguous).
 
 ## Out of scope here
 

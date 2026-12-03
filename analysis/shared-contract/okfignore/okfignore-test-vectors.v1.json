@@ -1,0 +1,514 @@
+{
+  "format": "okfignore-test-vectors",
+  "version": 1,
+  "status": "approved",
+  "semantics": {
+    "text": "the root .okfignore file's raw text",
+    "blocks": "the okfignore fenced blocks of the config notes, in reading order, after the dot-file",
+    "path": "decoded, vault-relative POSIX path",
+    "normalization": "paths and patterns are compared after Unicode NFC normalization; matching is case-sensitive on every OS",
+    "error_lines": "1-based line numbers, within text, of the lines reported as invalid and skipped",
+    "encoding": "non-ASCII characters are written as \\u escapes, so NFC and NFD forms stay distinguishable",
+    "expect": "included | ignored (the path or a parent folder is ignored) | outside (a dot-path, never in the bundle)",
+    "git_compatible": "true when git, with core.ignorecase=false, gives the same answer"
+  },
+  "cases": [
+    {
+      "id": "comment-skipped",
+      "note": "A line starting with # is a comment.",
+      "text": "# Templates/\n",
+      "path": "Templates/a.md",
+      "is_dir": false,
+      "expect": "included",
+      "git_compatible": true
+    },
+    {
+      "id": "blank-lines",
+      "note": "Blank lines are skipped.",
+      "text": "\n\nDrafts/\n\n",
+      "path": "Drafts/a.md",
+      "is_dir": false,
+      "expect": "ignored",
+      "git_compatible": true
+    },
+    {
+      "id": "escaped-hash",
+      "note": "\\# at the start is a literal #.",
+      "text": "\\#draft.md\n",
+      "path": "#draft.md",
+      "is_dir": false,
+      "expect": "ignored",
+      "git_compatible": true
+    },
+    {
+      "id": "name-any-depth",
+      "note": "No slash except at the end: matches a folder of that name at any depth.",
+      "text": "Templates/\n",
+      "path": "Projects/Templates/a.md",
+      "is_dir": false,
+      "expect": "ignored",
+      "git_compatible": true
+    },
+    {
+      "id": "name-at-root",
+      "note": "The same pattern matches at the root.",
+      "text": "Templates/\n",
+      "path": "Templates/a.md",
+      "is_dir": false,
+      "expect": "ignored",
+      "git_compatible": true
+    },
+    {
+      "id": "dir-only-skips-file",
+      "note": "A trailing / matches folders only, not a file of that name.",
+      "text": "Templates/\n",
+      "path": "Templates",
+      "is_dir": false,
+      "expect": "included",
+      "git_compatible": true
+    },
+    {
+      "id": "dir-only-matches-dir",
+      "note": "A trailing / matches the folder itself.",
+      "text": "Templates/\n",
+      "path": "Templates",
+      "is_dir": true,
+      "expect": "ignored",
+      "git_compatible": true
+    },
+    {
+      "id": "leading-slash-anchors",
+      "note": "A leading / anchors to the vault root.",
+      "text": "/Templates/\n",
+      "path": "Projects/Templates/a.md",
+      "is_dir": false,
+      "expect": "included",
+      "git_compatible": true
+    },
+    {
+      "id": "leading-slash-root",
+      "note": "An anchored pattern matches at the root.",
+      "text": "/Templates/\n",
+      "path": "Templates/a.md",
+      "is_dir": false,
+      "expect": "ignored",
+      "git_compatible": true
+    },
+    {
+      "id": "middle-slash-anchors",
+      "note": "A slash in the middle anchors too.",
+      "text": "Notes/Drafts\n",
+      "path": "Archive/Notes/Drafts/a.md",
+      "is_dir": false,
+      "expect": "included",
+      "git_compatible": true
+    },
+    {
+      "id": "middle-slash-root",
+      "note": "An anchored pattern with a middle slash matches from the root.",
+      "text": "Notes/Drafts\n",
+      "path": "Notes/Drafts/a.md",
+      "is_dir": false,
+      "expect": "ignored",
+      "git_compatible": true
+    },
+    {
+      "id": "star-one-segment",
+      "note": "* matches within one segment.",
+      "text": "Notes/*.md\n",
+      "path": "Notes/a.md",
+      "is_dir": false,
+      "expect": "ignored",
+      "git_compatible": true
+    },
+    {
+      "id": "star-no-slash",
+      "note": "* does not cross /.",
+      "text": "Notes/*.md\n",
+      "path": "Notes/Sub/a.md",
+      "is_dir": false,
+      "expect": "included",
+      "git_compatible": true
+    },
+    {
+      "id": "star-dots",
+      "note": "* matches dots in a name.",
+      "text": "*.md\n",
+      "path": "a.b.md",
+      "is_dir": false,
+      "expect": "ignored",
+      "git_compatible": true
+    },
+    {
+      "id": "question-one-char",
+      "note": "? matches one character.",
+      "text": "Draft?.md\n",
+      "path": "Draft1.md",
+      "is_dir": false,
+      "expect": "ignored",
+      "git_compatible": true
+    },
+    {
+      "id": "question-not-two",
+      "note": "? does not match two characters.",
+      "text": "Draft?.md\n",
+      "path": "Draft10.md",
+      "is_dir": false,
+      "expect": "included",
+      "git_compatible": true
+    },
+    {
+      "id": "question-no-slash",
+      "note": "? does not match /.",
+      "text": "Notes?a.md\n",
+      "path": "Notes/a.md",
+      "is_dir": false,
+      "expect": "included",
+      "git_compatible": true
+    },
+    {
+      "id": "leading-doublestar",
+      "note": "A leading **/ matches in any folder.",
+      "text": "**/Archive\n",
+      "path": "a/b/Archive/x.md",
+      "is_dir": false,
+      "expect": "ignored",
+      "git_compatible": true
+    },
+    {
+      "id": "leading-doublestar-root",
+      "note": "A leading **/ also matches at the root.",
+      "text": "**/Archive\n",
+      "path": "Archive/x.md",
+      "is_dir": false,
+      "expect": "ignored",
+      "git_compatible": true
+    },
+    {
+      "id": "trailing-doublestar",
+      "note": "A trailing /** matches everything inside.",
+      "text": "Archive/**\n",
+      "path": "Archive/x/y.md",
+      "is_dir": false,
+      "expect": "ignored",
+      "git_compatible": true
+    },
+    {
+      "id": "trailing-doublestar-negation",
+      "note": "A trailing /** ignores the contents, not the folder, so ! can re-include a file.",
+      "text": "Archive/**\n!Archive/Keep.md\n",
+      "path": "Archive/Keep.md",
+      "is_dir": false,
+      "expect": "included",
+      "git_compatible": true
+    },
+    {
+      "id": "middle-doublestar-zero",
+      "note": "/**/ matches zero folders.",
+      "text": "a/**/b.md\n",
+      "path": "a/b.md",
+      "is_dir": false,
+      "expect": "ignored",
+      "git_compatible": true
+    },
+    {
+      "id": "middle-doublestar-many",
+      "note": "/**/ matches several folders.",
+      "text": "a/**/b.md\n",
+      "path": "a/x/y/b.md",
+      "is_dir": false,
+      "expect": "ignored",
+      "git_compatible": true
+    },
+    {
+      "id": "other-doublestar-is-star",
+      "note": "** elsewhere acts like *.",
+      "text": "foo**bar.md\n",
+      "path": "fooXbar.md",
+      "is_dir": false,
+      "expect": "ignored",
+      "git_compatible": true
+    },
+    {
+      "id": "other-doublestar-no-slash",
+      "note": "** elsewhere does not cross /.",
+      "text": "foo**bar.md\n",
+      "path": "foo/xbar.md",
+      "is_dir": false,
+      "expect": "included",
+      "git_compatible": true
+    },
+    {
+      "id": "negation",
+      "note": "! re-includes a path an earlier rule ignored.",
+      "text": "*.md\n!Keep.md\n",
+      "path": "Keep.md",
+      "is_dir": false,
+      "expect": "included",
+      "git_compatible": true
+    },
+    {
+      "id": "negation-others",
+      "note": "Other paths stay ignored.",
+      "text": "*.md\n!Keep.md\n",
+      "path": "Other.md",
+      "is_dir": false,
+      "expect": "ignored",
+      "git_compatible": true
+    },
+    {
+      "id": "negation-under-ignored-folder",
+      "note": "A file can't be re-included when its parent folder is ignored.",
+      "text": "Archive/\n!Archive/Keep.md\n",
+      "path": "Archive/Keep.md",
+      "is_dir": false,
+      "expect": "ignored",
+      "git_compatible": true
+    },
+    {
+      "id": "negation-with-folder-contents",
+      "note": "Ignoring a folder's contents, not the folder, lets ! work.",
+      "text": "Archive/*\n!Archive/Keep.md\n",
+      "path": "Archive/Keep.md",
+      "is_dir": false,
+      "expect": "included",
+      "git_compatible": true
+    },
+    {
+      "id": "last-match-wins",
+      "note": "The last matching rule wins.",
+      "text": "!a.md\na.md\n",
+      "path": "a.md",
+      "is_dir": false,
+      "expect": "ignored",
+      "git_compatible": true
+    },
+    {
+      "id": "escaped-bang",
+      "note": "\\! at the start is a literal !.",
+      "text": "\\!important.md\n",
+      "path": "!important.md",
+      "is_dir": false,
+      "expect": "ignored",
+      "git_compatible": true
+    },
+    {
+      "id": "trailing-space-trimmed",
+      "note": "Unescaped trailing spaces are trimmed (spaces only, as in git; a trailing tab is kept).",
+      "text": "Drafts.md   \n",
+      "path": "Drafts.md",
+      "is_dir": false,
+      "expect": "ignored",
+      "git_compatible": true
+    },
+    {
+      "id": "escaped-trailing-space",
+      "note": "An escaped trailing space is kept: any other backslashed character is itself.",
+      "text": "Drafts.md\\ \n",
+      "path": "Drafts.md ",
+      "is_dir": false,
+      "expect": "ignored",
+      "git_compatible": true
+    },
+    {
+      "id": "crlf",
+      "note": "CRLF line endings are accepted.",
+      "text": "Drafts/\r\nTemplates/\r\n",
+      "path": "Templates/a.md",
+      "is_dir": false,
+      "expect": "ignored",
+      "git_compatible": true
+    },
+    {
+      "id": "no-final-newline",
+      "note": "The last line needs no newline.",
+      "text": "Drafts/",
+      "path": "Drafts/a.md",
+      "is_dir": false,
+      "expect": "ignored",
+      "git_compatible": true
+    },
+    {
+      "id": "case-sensitive",
+      "note": "Matching is case-sensitive on every OS.",
+      "text": "templates/\n",
+      "path": "Templates/a.md",
+      "is_dir": false,
+      "expect": "included",
+      "git_compatible": true
+    },
+    {
+      "id": "escaped-star",
+      "note": "\\* is a literal *.",
+      "text": "a\\*.md\n",
+      "path": "ab.md",
+      "is_dir": false,
+      "expect": "included",
+      "git_compatible": true
+    },
+    {
+      "id": "literal-brackets",
+      "note": "DIVERGES FROM GIT: [ and ] are literal; git would read a character class.",
+      "text": "[Archive]/\n",
+      "path": "[Archive]/a.md",
+      "is_dir": false,
+      "expect": "ignored",
+      "git_compatible": false
+    },
+    {
+      "id": "literal-brackets-no-class",
+      "note": "DIVERGES FROM GIT: [Archive]/ does not match the one-letter folder A/.",
+      "text": "[Archive]/\n",
+      "path": "A/a.md",
+      "is_dir": false,
+      "expect": "included",
+      "git_compatible": false
+    },
+    {
+      "id": "escaped-brackets",
+      "note": "\\[ and \\] are literal too; this form also means the same in git.",
+      "text": "\\[Archive\\]/\n",
+      "path": "[Archive]/a.md",
+      "is_dir": false,
+      "expect": "ignored",
+      "git_compatible": true
+    },
+    {
+      "id": "decoded-paths",
+      "note": "Patterns match decoded paths; %20 in a pattern is literal text.",
+      "text": "Some%20Note.md\n",
+      "path": "Some Note.md",
+      "is_dir": false,
+      "expect": "included",
+      "git_compatible": true
+    },
+    {
+      "id": "non-ascii",
+      "note": "Non-ASCII names match as written (NFC).",
+      "text": "Caf\u00e9/\n",
+      "path": "Caf\u00e9/a.md",
+      "is_dir": false,
+      "expect": "ignored",
+      "git_compatible": true
+    },
+    {
+      "id": "nfd-path-nfc-pattern",
+      "note": "Paths are NFC-normalized: a decomposed (NFD) path matches a composed (NFC) pattern.",
+      "text": "Caf\u00e9/\n",
+      "path": "Cafe\u0301/a.md",
+      "is_dir": false,
+      "expect": "ignored",
+      "git_compatible": false
+    },
+    {
+      "id": "nfc-path-nfd-pattern",
+      "note": "Patterns are NFC-normalized too: a composed path matches a decomposed pattern.",
+      "text": "Cafe\u0301/\n",
+      "path": "Caf\u00e9/a.md",
+      "is_dir": false,
+      "expect": "ignored",
+      "git_compatible": false
+    },
+    {
+      "id": "dot-path-outside",
+      "note": "Dot-paths are outside the bundle (\u00a73.2) whatever the rules say.",
+      "text": "",
+      "path": ".obsidian/app.json",
+      "is_dir": false,
+      "expect": "outside",
+      "git_compatible": false
+    },
+    {
+      "id": "dot-path-nested",
+      "note": "A dot-segment anywhere in the path puts it outside.",
+      "text": "",
+      "path": "Notes/.hidden/a.md",
+      "is_dir": false,
+      "expect": "outside",
+      "git_compatible": false
+    },
+    {
+      "id": "dot-path-no-negation",
+      "note": "! can't bring a dot-path back.",
+      "text": "!.obsidian/\n",
+      "path": ".obsidian/app.json",
+      "is_dir": false,
+      "expect": "outside",
+      "git_compatible": false
+    },
+    {
+      "id": "order-note-overrides-dotfile",
+      "note": "Config blocks come after the dot-file, so a later block rule wins.",
+      "text": "Drafts/\n",
+      "blocks": [
+        "!Drafts/\n"
+      ],
+      "path": "Drafts/a.md",
+      "is_dir": false,
+      "expect": "included",
+      "git_compatible": false
+    },
+    {
+      "id": "order-note-ignores",
+      "note": "A block rule can ignore what the dot-file doesn't mention.",
+      "text": "",
+      "blocks": [
+        "Drafts/\n"
+      ],
+      "path": "Drafts/a.md",
+      "is_dir": false,
+      "expect": "ignored",
+      "git_compatible": false
+    },
+    {
+      "id": "order-blocks-in-sequence",
+      "note": "Blocks are read in path order, then block order; the last match wins.",
+      "text": "",
+      "blocks": [
+        "!a.md\n",
+        "a.md\n"
+      ],
+      "path": "a.md",
+      "is_dir": false,
+      "expect": "ignored",
+      "git_compatible": false
+    }
+  ],
+  "errors": [
+    {
+      "id": "lone-bang",
+      "note": "A ! with nothing after it is reported and skipped.",
+      "text": "Drafts/\n!\nTemplates/\n",
+      "error_lines": [
+        2
+      ]
+    },
+    {
+      "id": "trailing-backslash",
+      "note": "A line ending in an unescaped backslash is reported and skipped.",
+      "text": "Drafts\\\nTemplates/\n",
+      "error_lines": [
+        1
+      ]
+    },
+    {
+      "id": "only-slash",
+      "note": "A line that is only / is reported and skipped.",
+      "text": "/\nTemplates/\n",
+      "error_lines": [
+        1
+      ]
+    },
+    {
+      "id": "good-lines-still-apply",
+      "note": "Lines around a bad one still apply.",
+      "text": "!\nTemplates/\n",
+      "error_lines": [
+        1
+      ],
+      "path": "Templates/a.md",
+      "is_dir": false,
+      "expect": "ignored"
+    }
+  ]
+}
