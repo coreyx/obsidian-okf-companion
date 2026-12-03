@@ -1,5 +1,5 @@
 ---
-status: approved
+status: draft
 ---
 
 # Requirements Specification: okf-companion
@@ -10,12 +10,13 @@ okf-companion is the Obsidian plugin in the OKF suite that keeps a vault conform
 
 This spec covers only OKF validity and scale. Review policy, status markers, staging and promotion, judge calls, agent permissions and any memory layer belong to other components of the suite. The plugin works alone and knows nothing about policy.
 
-Every requirement below is derived from the [design proposal](design.md), the [shared contract](../../analysis/shared-contract/contract.md) and the [OKF spec notes](../../analysis/okf-spec/findings.md), unless its Source line says it is new.
+Every requirement below is derived from the [original design proposal](<https://github.com/coreyx/obsidian-okf-companion/blob/4ae793e04d7391e8f510c9f5c9c3b0ee02113c67/spec/okf-companion/design.md>) (superseded by the [design](design.md), which was written from these requirements), the [shared contract](../../analysis/shared-contract/contract.md) and the [OKF spec notes](../../analysis/okf-spec/findings.md), unless its Source line says it is new.
 
 **Related documents**
 - [Product](../okf-suite/product.md)
 - [Suite architecture](../okf-suite/architecture.md)
-- [Design proposal](design.md)
+- [Design](design.md)
+- [Original design proposal, superseded](<https://github.com/coreyx/obsidian-okf-companion/blob/4ae793e04d7391e8f510c9f5c9c3b0ee02113c67/spec/okf-companion/design.md>)
 - [Shared contract](../../analysis/shared-contract/contract.md)
 - [OKF spec notes](../../analysis/okf-spec/findings.md)
 - [Ecosystem research](../../analysis/ecosystem/findings.md)
@@ -35,7 +36,7 @@ Requirements use the Easy Approach to Requirements Syntax (EARS):
 
 **User Story**: As a vault owner, I want every note checked against the OKF v0.3 rules, so that I know what makes my vault non-conformant.
 
-Source: derived from design.md (Rules) and the OKF spec notes.
+Source: derived from the original design proposal (Rules) and the OKF spec notes.
 
 - **1.0.1 (Ubiquitous)**: The plugin shall check notes with the rule set ported from the reference validator at the pinned spec commit, reporting each finding with a rule code, a severity, the note path and a human-readable message.
 - **1.0.2 (Ubiquitous)**: The plugin shall treat a note without a non-empty `type` as not a concept, and shall report it as a warning.
@@ -57,7 +58,7 @@ Source: derived from design.md (Rules) and the OKF spec notes.
 
 **User Story**: As a vault owner, I want my frontmatter read exactly and edited minimally, so that no tool reshuffles or loses my keys.
 
-Source: derived from design.md (Rules, Fix pipeline) and the contract's principles.
+Source: derived from the original design proposal (Rules, Fix pipeline) and the contract's principles.
 
 - **2.0.1 (Ubiquitous)**: The plugin shall locate frontmatter as a block between exact `---` lines at the start of the file and parse it as a YAML 1.2 mapping.
 - **2.0.2 (Unwanted Behavior)**: If frontmatter is malformed, unterminated or contains duplicate keys, then the plugin shall report an error and shall not attempt to repair it by guessing.
@@ -77,7 +78,7 @@ Source: derived from design.md (Rules, Fix pipeline) and the contract's principl
 
 **User Story**: As a vault owner, I want links checked the way OKF readers will resolve them, so that links that work in Obsidian also work elsewhere.
 
-Source: derived from design.md (Rules, Rename and move safety) and the OKF spec notes.
+Source: derived from the original design proposal (Rules, Rename and move safety) and the OKF spec notes.
 
 - **3.0.1 (Ubiquitous)**: The plugin shall treat only `[text](target)` and reference-style links as OKF links, and shall not treat wikilinks as OKF links.
 - **3.0.2 (Ubiquitous)**: The plugin shall resolve a target relative to the linking file, or from the bundle root when it starts with `/`, matching case exactly.
@@ -100,7 +101,7 @@ Source: derived from design.md (Rules, Rename and move safety) and the OKF spec 
 
 **User Story**: As a vault owner, I want provenance and lifecycle fields checked, so that who or what wrote a note and how reliable it is stay trustworthy.
 
-Source: derived from design.md (Rules) and the contract (Actors and provenance).
+Source: derived from the original design proposal (Rules) and the contract (Actors and provenance).
 
 - **4.0.1 (Ubiquitous)**: The plugin shall check that `generated.by` is a valid actor (`<producer>/<version>` or `<scheme>:<id>`), and that `generated.at` and each `verified[].at` are RFC 3339 date-times with an offset, or a date alone.
 - **4.0.2 (Ubiquitous)**: The plugin shall check that each `verified` event has a `by` and an `at`.
@@ -121,7 +122,7 @@ Source: derived from design.md (Rules) and the contract (Actors and provenance).
 
 **User Story**: As a vault owner, I want templates, archives and bulk areas left out of checks, so that I see only findings that matter, and I want to know what was left out.
 
-Source: derived from design.md (Ignore) and the contract (Ignore).
+Source: derived from the original design proposal (Ignore) and the contract (Ignore).
 
 - **5.0.1 (Ubiquitous)**: The plugin shall read ignore rules from a root `.okfignore` dot-file through the vault adapter, followed by the `okfignore` fenced blocks of every `type: OKF Config` note in the configuration folder, in path order and then block order, with the last matching rule winning.
 - **5.0.2 (Ubiquitous)**: The plugin shall match ignore patterns using the approved gitignore subset, with `[` and `]` literal, case-sensitive matching, spaces-only trailing trimming, and NFC normalization of paths and patterns before matching.
@@ -144,7 +145,7 @@ Source: derived from design.md (Ignore) and the contract (Ignore).
 
 **User Story**: As a vault owner, I want to see every planned fix before it is applied, so that nothing changes without my approval.
 
-Source: derived from design.md (Fix pipeline).
+Source: derived from the original design proposal (Fix pipeline).
 
 - **6.0.1 (Event-Driven)**: When the user asks for fixes, the plugin shall produce a plan listing, for each note, the changes, the rule that motivated each, and the before and after text, without writing anything.
 - **6.0.2 (Ubiquitous)**: The plugin shall let the user filter a plan by rule, folder or note and approve all or part of it.
@@ -166,7 +167,7 @@ Source: derived from design.md (Fix pipeline).
 
 **User Story**: As a vault owner, I want to reverse an applied batch of fixes, so that a wrong approval is cheap to undo.
 
-Source: derived from design.md (Fix pipeline, step 4).
+Source: derived from the original design proposal (Fix pipeline, step 4).
 
 - **7.0.1 (Ubiquitous)**: The plugin shall record each applied batch in an operation log in plugin storage, with enough information to reverse it while the note still matches.
 - **7.0.2 (Event-Driven)**: When the user undoes a batch, the plugin shall restore each note whose content still matches the recorded result.
@@ -182,7 +183,7 @@ Source: derived from design.md (Fix pipeline, step 4).
 
 **User Story**: As a vault owner, I want moving a note never to corrupt it, so that reorganising my vault is safe.
 
-Source: derived from design.md (Rename and move safety).
+Source: derived from the original design proposal (Rename and move safety).
 
 - **8.0.1 (Ubiquitous)**: The plugin shall never write to a note inside a rename or move event handler.
 - **8.0.2 (Event-Driven)**: When a note is renamed or moved, the plugin shall queue it and check it only after about one second of quiet or on the next metadata-cache change.
@@ -199,7 +200,7 @@ Source: derived from design.md (Rename and move safety).
 
 **User Story**: As a vault owner, I want light, timely checks as I work, so that problems are caught early without interrupting me.
 
-Source: derived from design.md (Automatic checks).
+Source: derived from the original design proposal (Automatic checks).
 
 - **9.0.1 (Event-Driven)**: When the user leaves a note, the plugin shall warn if its `type` is empty, and shall also check other required fields when strictness settings require them.
 - **9.0.2 (Event-Driven)**: When a note is saved, the plugin shall check it after a debounce.
@@ -219,7 +220,7 @@ Source: derived from design.md (Automatic checks).
 
 **User Story**: As a vault owner, I want a clear view of the vault's state and past runs, so that I can find and fix problems quickly.
 
-Source: derived from design.md (UI).
+Source: derived from the original design proposal (UI).
 
 - **10.0.1 (Event-Driven)**: When the user opens the report view, the plugin shall show it without running a scan, using stored results.
 - **10.0.2 (Ubiquitous)**: The plugin shall show summary statistics, results grouped by folder or by rule with errors first, a filter, a log of past runs, and the number of ignored paths.
@@ -237,7 +238,7 @@ Source: derived from design.md (UI).
 
 **User Story**: As a vault owner, I want every action reachable from the command palette and the ribbon, and every behaviour adjustable, so that the plugin fits my vault.
 
-Source: derived from design.md (UI), and the original request for a ribbon button.
+Source: derived from the original design proposal (UI), and the original request for a ribbon button.
 
 - **11.0.1 (Ubiquitous)**: The plugin shall provide a ribbon button that runs the vault check.
 - **11.0.2 (Ubiquitous)**: The plugin shall provide commands to validate the vault, validate the active note, plan fixes for a note or the vault, generate an index for a folder or all, add a log entry, convert wikilinks, and show bundle dependencies.
@@ -253,7 +254,7 @@ Source: derived from design.md (UI), and the original request for a ribbon butto
 
 **User Story**: As a vault owner with a large and growing vault, I want checks to stay fast, so that the plugin never makes my vault slow.
 
-Source: derived from design.md (Architecture, Performance and scale) and the contract (Scale by increments).
+Source: derived from the original design proposal (Architecture, Performance and scale) and the contract (Scale by increments).
 
 - **12.0.1 (Ubiquitous)**: The plugin shall keep a persistent, rebuildable index that stores, per note, the path, content hash, modification time, last result, outbound links and bundle.
 - **12.0.2 (State-Driven)**: While the vault is unchanged since the index was written, the plugin shall do no full scan at startup and shall re-queue only notes whose hash or modification time changed.
@@ -273,7 +274,7 @@ Source: derived from design.md (Architecture, Performance and scale) and the con
 
 **User Story**: As a vault owner who works on a phone as well as a desktop, I want the plugin to work on both, so that I am not tied to one device.
 
-Source: derived from design.md (Mobile) and the original handoff decisions.
+Source: derived from the original design proposal (Mobile) and the original handoff decisions.
 
 - **13.0.1 (Ubiquitous)**: The plugin shall use no Node-only APIs, and shall read and write only through the vault and adapter APIs.
 - **13.0.2 (Ubiquitous)**: The plugin shall store its index in IndexedDB where available and in plugin data otherwise.
@@ -290,7 +291,7 @@ Source: derived from design.md (Mobile) and the original handoff decisions.
 
 **User Story**: As a vault owner who nests bundles inside one vault, I want to know what each sub-bundle depends on and what separating it would break.
 
-Source: derived from design.md (Bundles) and the contract (Bundles).
+Source: derived from the original design proposal (Bundles) and the contract (Bundles).
 
 - **14.0.1 (Ubiquitous)**: The plugin shall treat the vault root as a bundle, and a subdirectory as a sub-bundle when its root `index.md` has `okf_version` or when the configuration lists it as a sub-bundle root.
 - **14.0.2 (Ubiquitous)**: The plugin shall list links that leave a sub-bundle as that sub-bundle's declared dependencies.
@@ -308,7 +309,7 @@ Source: derived from design.md (Bundles) and the contract (Bundles).
 
 **User Story**: As a vault owner, I want indexes and logs maintained for me, so that OKF readers find my notes without my hand-editing listings.
 
-Source: derived from design.md (Index and log generation).
+Source: derived from the original design proposal (Index and log generation).
 
 - **15.0.1 (Event-Driven)**: When the user asks to generate an index, the plugin shall create or update `index.md` for the chosen folder or bundle.
 - **15.0.2 (State-Driven)**: While additive mode is selected, the plugin shall keep hand-written prose and add only missing entries.
@@ -328,7 +329,7 @@ Source: derived from design.md (Index and log generation).
 
 **User Story**: As the author of the workflow plugin, I want to read note state and plan fixes through a stable API, so that the two plugins work together without being coupled.
 
-Source: derived from design.md (Architecture) and the contract (Components).
+Source: derived from the original design proposal (Architecture) and the contract (Components).
 
 - **16.0.1 (Ubiquitous)**: The plugin shall expose a versioned, read-only-plus-planning API that returns a note's state, checks a note, plans fixes, and lets a consumer subscribe to changes.
 - **16.0.2 (Ubiquitous)**: The plugin shall never read the workflow plugin's data.
@@ -360,7 +361,7 @@ Source: derived from the contract (Configuration).
 
 **User Story**: As a vault owner, I want the plugin to write gently, so that it does not disturb sync, Git snapshots or other plugins.
 
-Source: derived from design.md (Interaction with other things).
+Source: derived from the original design proposal (Interaction with other things).
 
 - **18.0.1 (Ubiquitous)**: The plugin shall write only small text edits, so that a sync layer merges them cleanly.
 - **18.0.2 (Optional Feature)**: Where the sync layer reports that a collaborator has a note open, the plugin shall avoid writing to that note.
@@ -391,7 +392,7 @@ Source: new, from the product constraints.
 
 **User Story**: As a maintainer, I want the plugin's rules pinned to the specification and covered by tests, so that it can be trusted and shared.
 
-Source: derived from design.md (Testing, Licensing and packaging) and the testing standards.
+Source: derived from the original design proposal (Testing, Licensing and packaging) and the testing standards.
 
 - **20.0.1 (Ubiquitous)**: The plugin shall pin the OKF spec commit and the reference validator commit it follows.
 - **20.0.2 (Ubiquitous)**: The plugin shall keep the Apache-2.0 notice and credit for any code ported from the reference validator, with a NOTICE file.
